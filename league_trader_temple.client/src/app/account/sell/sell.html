@@ -1,0 +1,64 @@
+<main class="sell-page">
+  <h1>Sell</h1>
+  <p>List your cards for sale here.</p>
+
+  <section class="listed-section" aria-label="Your listed cards">
+    <h2>Your listed cards</h2>
+    <p *ngIf="isLoadingListings()" class="status-text">Loading your listed cards...</p>
+    <p *ngIf="listingLoadError()" class="error-text">{{ listingLoadError() }}</p>
+    <p *ngIf="!isLoadingListings() && !listingLoadError() && listedCards().length === 0">
+      You do not have any listed cards yet.
+    </p>
+    <ul *ngIf="listedCards().length > 0" class="listed-card-list">
+      <li *ngFor="let listing of listedCards()">
+        <span>{{ listing.productId }} · {{ listing.condition }}</span>
+        <span>{{ listing.quantity }} available · {{ listing.price | currency }}</span>
+      </li>
+    </ul>
+  </section>
+
+  <form class="search-form" (submit)="$event.preventDefault(); searchCards()">
+    <label for="card-search">Search cards</label>
+    <div class="search-row">
+      <input id="card-search"
+             type="search"
+             [value]="searchTerm()"
+             (input)="onSearchInput($event)"
+             placeholder="Name, set, keyword" />
+    </div>
+    <button type="submit">Search</button>
+  </form>
+
+  <p *ngIf="isLoadingCards()" class="status-text">Searching cards...</p>
+  <p *ngIf="cardLoadError()" class="error-text">{{ cardLoadError() }}</p>
+
+  <section *ngIf="cards().length > 0" class="results-section" aria-label="Card search results">
+    <h2>Search results</h2>
+    <div class="card-results">
+      <article *ngFor="let card of cards()" class="card-result">
+        <img [src]="card.imageThumb.small || card.image" [alt]="card.name" />
+        <div class="card-result-details">
+          <h3>{{ card.name }}</h3>
+          <p>{{ card.setId }} · {{ card.rarity }}</p>
+          <button type="button"
+                  [disabled]="isCardSelected(card)"
+                  (click)="addCard(card)">
+            {{ isCardSelected(card) ? 'Added' : 'Add' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="selected-section" aria-label="Cards to sell">
+    <h2>Cards to sell</h2>
+    <p *ngIf="selectedCards().length === 0">Search for a card and select Add to include it here.</p>
+    <ul *ngIf="selectedCards().length > 0">
+      <li *ngFor="let card of selectedCards()">
+        <span>{{ card.name }} ({{ card.setId }})</span>
+        <button type="button" (click)="removeCard(card)">Remove</button>
+      </li>
+    </ul>
+  </section>
+
+</main>

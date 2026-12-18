@@ -86,6 +86,32 @@ h1 {
   font-weight: 700;
 }
 
+.listings-section {
+  margin-top: 40px;
+}
+
+.listings-section h2 {
+  margin: 0 0 16px;
+}
+
+.listing-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listing-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: #111a25;
+}
+
 .rules-text,
 .flavour-text,
 .status-text,

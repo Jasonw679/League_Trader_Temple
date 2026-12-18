@@ -1,0 +1,91 @@
+.sell-page {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.search-form {
+  max-width: 520px;
+}
+
+.listed-section {
+  margin: 24px 0 32px;
+}
+
+.listed-card-list {
+  padding: 0;
+  list-style: none;
+}
+
+.listed-card-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.search-row input {
+  flex: 1;
+  padding: 8px;
+}
+
+.status-text,
+.error-text {
+  margin-top: 16px;
+}
+
+.error-text {
+  color: #b00020;
+}
+
+.card-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.card-result {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.card-result img {
+  width: 80px;
+  height: 112px;
+  object-fit: cover;
+}
+
+.card-result-details h3 {
+  margin: 0 0 8px;
+}
+
+.card-result-details p {
+  margin: 0 0 12px;
+}
+
+.selected-section {
+  margin-top: 32px;
+}
+
+.selected-section ul {
+  padding: 0;
+  list-style: none;
+}
+
+.selected-section li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}

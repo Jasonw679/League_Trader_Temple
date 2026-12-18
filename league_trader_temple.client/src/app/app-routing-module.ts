@@ -6,6 +6,7 @@ import { Search } from './search/search';
 import { ShoppingCart } from './shopping-cart/shopping-cart';
 import { Login } from './login/login';
 import { CreateAnAccount } from './create-an-account/create-an-account';
+import { Sell } from './account/sell/sell';
 import { NotFound } from './not-found/not-found';
 
 const routes: Routes = [
@@ -15,6 +16,7 @@ const routes: Routes = [
   { path: 'shoppingcart', component: ShoppingCart },
   { path: 'login', component: Login },
   { path: 'create-account', component: CreateAnAccount },
+  { path: 'sell', component: Sell },
   { path: '**', component: NotFound }
 ];
 

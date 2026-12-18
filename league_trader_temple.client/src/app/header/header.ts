@@ -9,6 +9,7 @@ import { AuthService } from '../Injectable/auth-service';
 })
 export class Header {
   constructor(public auth: AuthService) { }
+  public isUserMenuOpen = false;
   public readonly searchTerm = signal('');
   @Output() search = new EventEmitter<string>();
   public onSearchInput(event: Event): void {
@@ -17,5 +18,13 @@ export class Header {
 
   public searchCards(): void {
     this.search.emit(this.searchTerm());
+  }
+
+  public toggleUserMenu(): void {
+    this.isUserMenuOpen = !this.isUserMenuOpen;
+  }
+
+  public closeUserMenu(): void {
+    this.isUserMenuOpen = false;
   }
 }

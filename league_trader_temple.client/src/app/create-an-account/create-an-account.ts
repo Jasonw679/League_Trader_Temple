@@ -18,6 +18,10 @@ export class CreateAnAccount {
 
   public OnSubmit(): void {
     this.errorMessage = '';
+    if (this.username == '') {
+      this.errorMessage = 'Please enter the username.'
+      return
+    }
     if (this.password != this.confirmPassword) {
       this.errorMessage = 'Password do not match.'
       return;
@@ -25,7 +29,7 @@ export class CreateAnAccount {
     this.http.post<{
       success: boolean;
       user: {
-        id: number;
+        id: string;
         username: string;
       };
     }>("/Account/register", {

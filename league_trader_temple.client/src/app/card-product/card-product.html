@@ -49,4 +49,19 @@
       </div>
     </div>
   </section>
+
+  <section *ngIf="product()" class="listings-section" aria-label="Listings for this card">
+    <h2>Listings</h2>
+    <p *ngIf="listingsLoading()" class="status-text">Loading listings...</p>
+    <p *ngIf="listingsError()" class="error-text">{{ listingsError() }}</p>
+    <p *ngIf="!listingsLoading() && !listingsError() && listings().length === 0">
+      There are no listings for this card yet.
+    </p>
+    <ul *ngIf="listings().length > 0" class="listing-list">
+      <li *ngFor="let listing of listings()">
+        <span>{{ listing.seller }} · {{ listing.condition | titlecase }}</span>
+        <span>{{ listing.quantity }} available · {{ listing.price | currency }}</span>
+      </li>
+    </ul>
+  </section>
 </main>

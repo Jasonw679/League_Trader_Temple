@@ -1,4 +1,8 @@
-using League_Trader_Temple.Server;
+using League_Trader_Temple.Server.Database;
+using League_Trader_Temple.Server.Service;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +10,33 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+var authentication = builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    })
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "league-trader-auth";
+        options.LoginPath = "/Account/google-login";
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.SlidingExpiration = true;
+    });
+
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authentication.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.CallbackPath = "/signin-google";
+        options.SaveTokens = false;
+    });
+}
 builder.Services.AddHttpClient("Riftcodex", client =>
 {
     client.BaseAddress = new Uri("https://api.riftcodex.com/");
@@ -20,6 +51,7 @@ builder.Services.AddSingleton(sp =>
 });
 builder.Services.AddSingleton<CardDatabase>();
 builder.Services.AddSingleton<AccountDatabase>();
+builder.Services.AddSingleton<AccountProductListingDatabase>();
 builder.Services.AddHostedService<RiftcodexCardSyncService>();
 builder.Services.AddHostedService<AccountService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -38,6 +70,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

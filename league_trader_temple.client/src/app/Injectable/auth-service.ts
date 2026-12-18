@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export interface LoggedInUser {
-  id: number;
+  id: string;
   username: string;
 }
 

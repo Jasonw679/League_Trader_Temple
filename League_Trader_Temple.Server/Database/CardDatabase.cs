@@ -2,7 +2,7 @@ using System.Text.Json;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace League_Trader_Temple.Server;
+namespace League_Trader_Temple.Server.Database;
 
 public class CardDatabase(NpgsqlDataSource dataSource)
 {

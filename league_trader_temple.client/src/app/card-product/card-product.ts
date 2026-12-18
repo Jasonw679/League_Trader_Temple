@@ -4,6 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { RiftboundCard, RiftboundCardPage } from '../app';
 
+interface ProductListing {
+  id: string;
+  condition: string;
+  quantity: number;
+  price: number;
+  seller: string;
+}
+
 @Component({
   selector: 'app-card-product',
   standalone: false,
@@ -16,10 +24,14 @@ export class CardProduct implements OnInit, OnDestroy {
   productId: string | null = null;
   public readonly product = signal<RiftboundCard | null>(null);
   public readonly loading = signal<boolean>(false);
+  public readonly listings = signal<ProductListing[]>([]);
+  public readonly listingsLoading = signal<boolean>(false);
+  public readonly listingsError = signal<string | null>(null);
   error: string | null = null;
 
   private routeSub?: Subscription;
   private fetchSub?: Subscription;
+  private listingsSub?: Subscription;
   private visitSub?: Subscription;
 
   constructor(private route: ActivatedRoute, private http: HttpClient) {}
@@ -28,6 +40,11 @@ export class CardProduct implements OnInit, OnDestroy {
     this.routeSub = this.route.paramMap.subscribe((params) => {
       this.productId = params.get('id');
       this.error = null;
+      this.product.set(null);
+      this.listings.set([]);
+      this.listingsLoading.set(false);
+      this.listingsError.set(null);
+      this.listingsSub?.unsubscribe();
 
       if (this.productId) {
         this.loadProductById(this.productId);
@@ -47,6 +64,7 @@ export class CardProduct implements OnInit, OnDestroy {
           this.error = product ? null : 'Card not found';
           if (product) {
             this.recordVisit(product.id);
+            this.loadListings(product.id);
           }
           this.loading.set(false);
         },
@@ -55,6 +73,25 @@ export class CardProduct implements OnInit, OnDestroy {
           this.loading.set(false);
         }
       });
+  }
+
+  private loadListings(productId: string): void {
+    this.listingsLoading.set(true);
+    this.listingsError.set(null);
+    this.listingsSub?.unsubscribe();
+    this.listingsSub = this.http.get<ProductListing[]>(
+      `/Account/product-listing/${encodeURIComponent(productId)}`
+    ).subscribe({
+      next: (listings) => {
+        this.listings.set(listings);
+        this.listingsLoading.set(false);
+      },
+      error: () => {
+        this.listings.set([]);
+        this.listingsError.set('Unable to load listings for this card right now.');
+        this.listingsLoading.set(false);
+      }
+    });
   }
 
   private recordVisit(cardId: string): void {
@@ -86,6 +123,7 @@ export class CardProduct implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
     this.fetchSub?.unsubscribe();
+    this.listingsSub?.unsubscribe();
     this.visitSub?.unsubscribe();
   }
 }

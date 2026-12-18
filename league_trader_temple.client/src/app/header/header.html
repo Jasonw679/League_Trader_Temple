@@ -24,7 +24,18 @@
       </a>
     </span>
     <span *ngIf="auth.currentUser$ | async as currentUser">
-      Welcome {{ currentUser.username }}
+      <span class="user-menu">
+        <button type="button"
+                class="username-button"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="isUserMenuOpen"
+                (click)="toggleUserMenu()">
+          Welcome {{ currentUser.username }}
+        </button>
+        <span *ngIf="isUserMenuOpen" class="user-dropdown" role="menu">
+          <a routerLink="/sell" role="menuitem" (click)="closeUserMenu()">Sell</a>
+        </span>
+      </span>
       <button (click)="auth.logout()">
         Logout
       </button>

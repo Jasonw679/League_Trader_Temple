@@ -15,6 +15,7 @@ import { CardProduct } from './card-product/card-product';
 import { ShoppingCart } from './shopping-cart/shopping-cart';
 import { Login } from './login/login';
 import { CreateAnAccount } from './create-an-account/create-an-account';
+import { Sell } from './account/sell/sell';
 
 @NgModule({
   declarations: [
@@ -29,6 +30,7 @@ import { CreateAnAccount } from './create-an-account/create-an-account';
     ShoppingCart,
     Login,
     CreateAnAccount,
+    Sell,
   ],
   imports: [BrowserModule, HttpClientModule, AppRoutingModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

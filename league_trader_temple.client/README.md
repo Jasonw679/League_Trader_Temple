@@ -57,3 +57,22 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Google login configuration
+
+Configure the Google OAuth web application in Google Cloud Console with this
+authorized redirect URI for local development:
+
+`https://localhost:7210/signin-google`
+
+Store the credentials in ASP.NET Core user secrets or environment variables;
+do not commit them to source control:
+
+```powershell
+dotnet user-secrets set "Authentication:Google:ClientId" "your-client-id" --project ..\League_Trader_Temple.Server
+dotnet user-secrets set "Authentication:Google:ClientSecret" "your-client-secret" --project ..\League_Trader_Temple.Server
+```
+
+For deployment, set `Authentication__Google__ClientId` and
+`Authentication__Google__ClientSecret` in the server environment and register
+the deployed HTTPS callback URI with Google.

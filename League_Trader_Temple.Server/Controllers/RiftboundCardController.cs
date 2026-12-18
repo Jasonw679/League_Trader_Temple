@@ -1,3 +1,4 @@
+using League_Trader_Temple.Server.Database;
 using Microsoft.AspNetCore.Mvc;
 
 namespace League_Trader_Temple.Server.Controllers

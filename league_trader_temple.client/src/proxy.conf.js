@@ -25,8 +25,7 @@ const PROXY_CONFIG = [
   {
     context: [
       "/riftboundcards",
-      "/Account/login",
-      "/Account/register"
+      "/Account"
     ],
     target,
     secure: false,

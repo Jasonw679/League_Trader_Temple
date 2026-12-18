@@ -1,6 +1,7 @@
+using League_Trader_Temple.Server.Database;
 using System.Text.Json;
 
-namespace League_Trader_Temple.Server;
+namespace League_Trader_Temple.Server.Service;
 
 public class RiftcodexCardSyncService(
     CardDatabase cardDatabase,
