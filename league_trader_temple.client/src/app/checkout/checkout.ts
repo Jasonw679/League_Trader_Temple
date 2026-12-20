@@ -63,7 +63,9 @@ export class Checkout implements OnInit {
       error: err => {
         this.busy.set(false);
         this.valid.set(false);
-        this.error.set(err.status === 409 ? 'Stock or prices changed. Refresh your cart.' : 'Order could not be confirmed. Please check before retrying.');
+        this.error.set(err.status === 401 || err.status === 403 ? 'Please log in again before placing your order.'
+          : err.status === 409 ? 'Stock or prices changed. Refresh your cart.'
+          : 'Order could not be confirmed. Please check before retrying.');
       }
     });
   }

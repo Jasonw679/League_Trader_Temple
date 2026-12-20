@@ -23,7 +23,7 @@ public class CheckoutController(NpgsqlDataSource dataSource) : ControllerBase
         await using var command = new NpgsqlCommand("""
             SELECT o.id, o.total, o.created_at, i.product_id, COALESCE(c.name, 'Unknown card'),
                    i.card_condition, i.quantity, i.price
-            FROM order o
+            FROM "order" o
             JOIN order_item i ON i.order_id = o.id
             LEFT JOIN riftbound_cards c ON c.id = i.product_id
             WHERE o.id = @id AND o.buyer_id = @buyer
@@ -86,7 +86,7 @@ public class CheckoutController(NpgsqlDataSource dataSource) : ControllerBase
         var orderId = Guid.NewGuid().ToString();
         var total = lines.Sum(line => line.Stock.Price * line.Quantity);
         await using (var order = new NpgsqlCommand(
-            "INSERT INTO order (id, buyer_id, total) VALUES (@id, @buyer, @total)", connection, transaction))
+            "INSERT INTO \"order\" (id, buyer_id, total) VALUES (@id, @buyer, @total)", connection, transaction))
         {
             order.Parameters.AddWithValue("id", orderId);
             order.Parameters.AddWithValue("buyer", buyerId);
