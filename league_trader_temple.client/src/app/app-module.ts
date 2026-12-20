@@ -13,9 +13,11 @@ import { Search } from './search/search';
 import { NotFound } from './not-found/not-found';
 import { CardProduct } from './card-product/card-product';
 import { ShoppingCart } from './shopping-cart/shopping-cart';
+import { Checkout } from './checkout/checkout';
 import { Login } from './login/login';
 import { CreateAnAccount } from './create-an-account/create-an-account';
 import { Sell } from './account/sell/sell';
+import { OrderConfirmation } from './order-confirmation/order-confirmation';
 
 @NgModule({
   declarations: [
@@ -28,9 +30,11 @@ import { Sell } from './account/sell/sell';
     NotFound,
     CardProduct,
     ShoppingCart,
+    Checkout,
     Login,
     CreateAnAccount,
     Sell,
+    OrderConfirmation,
   ],
   imports: [BrowserModule, HttpClientModule, AppRoutingModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

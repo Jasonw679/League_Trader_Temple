@@ -1,4 +1,29 @@
-<div style="text-align : center">
-  <h1>Shopping Cart is empty</h1>
-  <button routerLink="/">Go to Home</button>
-</div>
+<main class="cart-page">
+  <h1>Shopping cart</h1>
+  <p *ngIf="orderId()" role="status">Order placed. Reference {{ orderId() }}.</p>
+  <p *ngIf="message()" role="status">{{ message() }}</p>
+  <ng-container *ngIf="cart.items().length > 0; else empty">
+    <article *ngFor="let item of cart.items()" class="cart-item">
+      <img *ngIf="item.image" [src]="item.image" [alt]="item.name" />
+      <div class="item-details">
+        <h2><a [routerLink]="['/card', item.cardId]">{{ item.name }}</a></h2>
+        <p>{{ item.condition }} · Seller {{ item.seller }}</p>
+        <p>{{ item.price | currency }} each</p>
+        <label>Quantity
+          <input type="number" min="1" [max]="item.available" step="1" [value]="item.quantity" [disabled]="busy()"
+                 (change)="changeQuantity(item.listingId, $event)" />
+        </label>
+        <button type="button" [disabled]="busy()" (click)="remove(item.listingId)">Remove</button>
+      </div>
+      <strong>{{ item.price * item.quantity | currency }}</strong>
+    </article>
+    <p class="cart-total">Total {{ total | currency }}</p>
+    <button type="button" [disabled]="busy()" (click)="validate(true)">Refresh prices and stock</button>
+    <a routerLink="/">Continue browsing</a>
+  </ng-container>
+  <ng-template #empty>
+    <p>Your cart is empty.</p>
+    <a routerLink="/">Go to Home</a>
+  </ng-template>
+  <button type="button" routerLink="/checkout">Checkout</button>
+</main>

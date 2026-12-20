@@ -1,0 +1,21 @@
+<main class="confirmation-page">
+  <p *ngIf="loading()" role="status">Loading order confirmation...</p>
+  <p *ngIf="error()" role="alert">{{ error() }}</p>
+  <a *ngIf="needsLogin()" routerLink="/login" [queryParams]="{ returnUrl: returnUrl }">Log in</a>
+  <section *ngIf="order() as confirmation">
+    <h1>Order confirmed</h1>
+    <p>Thank you for your order.</p>
+    <p>Order reference {{ confirmation.orderId }}</p>
+    <p>{{ confirmation.createdAt | date:'medium' }}</p>
+    <h2>Order summary</h2>
+    <article *ngFor="let item of confirmation.items" class="confirmation-item">
+      <div>
+        <h3><a [routerLink]="['/card', item.productId]">{{ item.name }}</a></h3>
+        <p>{{ item.condition }} · {{ item.quantity }} × {{ item.price | currency }}</p>
+      </div>
+      <strong>{{ item.price * item.quantity | currency }}</strong>
+    </article>
+    <p class="total">Total {{ confirmation.total | currency }}</p>
+  </section>
+  <a routerLink="/">Continue browsing</a>
+</main>

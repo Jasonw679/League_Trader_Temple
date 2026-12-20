@@ -11,6 +11,7 @@ export interface RiftboundCardPage {
 
 export interface RiftboundCard {
   id: string;
+  cardCode: string;
   name: string;
   setId: string;
   collectorNumber: number;
@@ -24,6 +25,7 @@ export interface RiftboundCard {
   imageBlurDataUrl: string;
   isBanned: boolean;
   visitCount: number;
+  lowestListedPrice?: number | null;
 }
 
 export interface RiftboundCardStats {

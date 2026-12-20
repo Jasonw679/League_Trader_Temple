@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { RiftboundCard, RiftboundCardPage } from '../app';
+import { CartService } from '../Injectable/cart-service';
 
 interface ProductListing {
   id: string;
@@ -27,6 +28,7 @@ export class CardProduct implements OnInit, OnDestroy {
   public readonly listings = signal<ProductListing[]>([]);
   public readonly listingsLoading = signal<boolean>(false);
   public readonly listingsError = signal<string | null>(null);
+  public readonly cartMessage = signal('');
   error: string | null = null;
 
   private routeSub?: Subscription;
@@ -34,7 +36,18 @@ export class CardProduct implements OnInit, OnDestroy {
   private listingsSub?: Subscription;
   private visitSub?: Subscription;
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {}
+  constructor(private route: ActivatedRoute, private http: HttpClient, public cart: CartService) {}
+
+  public addToCart(listing: ProductListing): void {
+    const card = this.product();
+    if (!card) return;
+    const added = this.cart.add({
+      listingId: listing.id, cardId: card.id, name: card.name, image: card.image,
+      seller: listing.seller, condition: listing.condition, price: listing.price,
+      quantity: 1, available: listing.quantity
+    });
+    this.cartMessage.set(added ? 'Added to cart.' : 'All available copies are already in your cart.');
+  }
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe((params) => {
@@ -44,6 +57,7 @@ export class CardProduct implements OnInit, OnDestroy {
       this.listings.set([]);
       this.listingsLoading.set(false);
       this.listingsError.set(null);
+      this.cartMessage.set('');
       this.listingsSub?.unsubscribe();
 
       if (this.productId) {

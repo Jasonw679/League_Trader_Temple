@@ -52,6 +52,8 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<CardDatabase>();
 builder.Services.AddSingleton<AccountDatabase>();
 builder.Services.AddSingleton<AccountProductListingDatabase>();
+builder.Services.AddSingleton<CardConditionDatabase>();
+builder.Services.AddSingleton<OrderDatabase>();
 builder.Services.AddHostedService<RiftcodexCardSyncService>();
 builder.Services.AddHostedService<AccountService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

@@ -22,6 +22,9 @@ namespace League_Trader_Temple.Server.Database
 
                 CREATE UNIQUE INDEX IF NOT EXISTS account_product_listing_account_product_condition_idx
                     ON account_product_listing (account_id, product_id, card_condition);
+
+                CREATE INDEX IF NOT EXISTS account_product_listing_available_price_idx
+                    ON account_product_listing (product_id, price) WHERE quantity > 0;
 			";
 
             await using var command = dataSource.CreateCommand(sql);

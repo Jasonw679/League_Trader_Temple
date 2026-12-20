@@ -28,6 +28,11 @@
     margin: 0;
   }
 
+  .card-copy .listed-price {
+    color: #f7fafc;
+    font-weight: 600;
+  }
+
 .riftbound-card {
   flex: 0 0 300px;
   min-width: 260px;

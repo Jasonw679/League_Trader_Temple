@@ -6,6 +6,6 @@
         public string ProductID { get; set; } = "";
         public CardCondition Condition { get; set; } = CardCondition.NearMint;
         public int Quantity { get; set; } = 1;
-        public float Price { get; set; } = 0.0f;
+        public decimal Price { get; set; }
     }
 }

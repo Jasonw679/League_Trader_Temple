@@ -1,0 +1,30 @@
+<main class="checkout-page">
+  <h1>Checkout</h1>
+  <section *ngIf="orderId(); else review" role="status">
+    <h2>Order confirmed</h2>
+    <p>Order reference {{ orderId() }}</p>
+    <a routerLink="/">Continue browsing</a>
+  </section>
+  <ng-template #review>
+    <p *ngIf="error()" role="alert">{{ error() }}</p>
+    <section *ngIf="cart.items().length; else empty">
+      <h2>Review your order</h2>
+      <article *ngFor="let item of cart.items()" class="order-line">
+        <img *ngIf="item.image" [src]="item.image" [alt]="item.name" />
+        <div>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.condition }} · {{ item.seller }}</p>
+          <p>{{ item.quantity }} × {{ item.price | currency }}</p>
+        </div>
+        <strong>{{ item.price * item.quantity | currency }}</strong>
+      </article>
+      <p class="total">Order total {{ total | currency }}</p>
+      <p>Placing the order removes the purchased listings.</p>
+      <button type="button" [disabled]="busy() || !valid()" (click)="placeOrder()">{{ busy() ? 'Please wait...' : 'Place order' }}</button>
+      <p *ngIf="!auth.isLoggedIn()">You’ll be asked to log in before placing your order.</p>
+      <a routerLink="/shoppingcart">Return to cart</a>
+      <button *ngIf="!valid() && !busy()" type="button" (click)="validate()">Check stock again</button>
+    </section>
+    <ng-template #empty><p>Your cart is empty.</p><a routerLink="/">Continue browsing</a></ng-template>
+  </ng-template>
+</main>

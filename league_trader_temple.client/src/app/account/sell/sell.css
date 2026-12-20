@@ -19,10 +19,18 @@
 
 .listed-card-list li {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid #ddd;
+}
+
+.listing-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .search-row {
@@ -88,4 +96,34 @@
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid #ddd;
+}
+
+.listing-form {
+  width: 100%;
+}
+
+.listing-form h3 {
+  margin: 0 0 12px;
+}
+
+.listing-fields,
+.listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.listing-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.listing-fields input,
+.listing-fields select {
+  padding: 8px;
+}
+
+.listing-actions {
+  margin-top: 12px;
 }

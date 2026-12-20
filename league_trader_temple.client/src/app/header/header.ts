@@ -1,4 +1,5 @@
 import { Component, signal, Output, EventEmitter } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from '../Injectable/auth-service';
 
 @Component({
@@ -8,7 +9,7 @@ import { AuthService } from '../Injectable/auth-service';
   styleUrl: './header.css',
 })
 export class Header {
-  constructor(public auth: AuthService) { }
+  constructor(public auth: AuthService, private router: Router) { }
   public isUserMenuOpen = false;
   public readonly searchTerm = signal('');
   @Output() search = new EventEmitter<string>();
@@ -26,5 +27,11 @@ export class Header {
 
   public closeUserMenu(): void {
     this.isUserMenuOpen = false;
+  }
+
+  public logout(): void {
+    this.auth.logout();
+    this.closeUserMenu();
+    void this.router.navigate(['/']);
   }
 }

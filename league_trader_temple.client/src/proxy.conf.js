@@ -25,6 +25,7 @@ const PROXY_CONFIG = [
   {
     context: [
       "/riftboundcards",
+      "/api",
       "/Account"
     ],
     target,

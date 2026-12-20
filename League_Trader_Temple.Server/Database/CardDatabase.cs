@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -130,18 +131,22 @@ public class CardDatabase(NpgsqlDataSource dataSource)
 
         if (!string.IsNullOrWhiteSpace(id))
         {
-            filters.Add("c.id = @id");
+            filters.Add("lower(c.id) = lower(@id)");
         }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             filters.Add("""
                 (
-                    c.name ILIKE @search
-                    OR c.public_code ILIKE @search
-                    OR c.card ->> 'type' ILIKE @search
-                    OR c.card ->> 'rarity' ILIKE @search
-                    OR c.card ->> 'faction' ILIKE @search
+                    regexp_replace(lower(c.name), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.id), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.public_code), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.card ->> 'cardCode'), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR lower(c.set_id) LIKE @search
+                    OR regexp_replace(lower(c.set_id || lpad(c.collector_number::text, 3, '0')), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.card ->> 'type'), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.card ->> 'rarity'), '[^[:alnum:]]', '', 'g') LIKE @search
+                    OR regexp_replace(lower(c.card ->> 'faction'), '[^[:alnum:]]', '', 'g') LIKE @search
                 )
                 """);
         }
@@ -154,7 +159,16 @@ public class CardDatabase(NpgsqlDataSource dataSource)
         var whereClause = filters.Count == 0 ? "" : $"WHERE {string.Join(" AND ", filters)}";
         var countSql = $"SELECT count(*) FROM riftbound_cards c {whereClause};";
         var selectSql = $"""
-            SELECT (c.card || jsonb_build_object('visitCount', COALESCE(visits.visit_count, 0)))::text
+            SELECT (c.card || jsonb_build_object(
+                'visitCount', COALESCE(visits.visit_count, 0),
+                'cardCode', COALESCE(NULLIF(c.card ->> 'cardCode', ''), CASE WHEN c.id ~ '^[a-z]+-t[0-9]+$' THEN upper(c.id)
+                    ELSE upper(c.set_id) || '-' || lpad(c.collector_number::text, 3, '0') END),
+                'lowestListedPrice', (
+                    SELECT MIN(listing.price)
+                    FROM account_product_listing listing
+                    WHERE listing.product_id = c.id AND listing.quantity > 0
+                )
+            ))::text
             FROM riftbound_cards c
             LEFT JOIN (
                 SELECT card_id, SUM(visit_count) AS visit_count
@@ -162,7 +176,7 @@ public class CardDatabase(NpgsqlDataSource dataSource)
                 GROUP BY card_id
             ) visits ON visits.card_id = c.id
             {whereClause}
-            ORDER BY {sortColumn} {direction}, c.collector_number ASC, c.name ASC
+            ORDER BY {sortColumn} {direction}, c.collector_number ASC, c.name ASC, c.id ASC
             OFFSET @offset
             LIMIT @limit;
             """;
@@ -271,7 +285,8 @@ public class CardDatabase(NpgsqlDataSource dataSource)
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            command.Parameters.AddWithValue("search", $"%{search.Trim()}%");
+            var normalized = Regex.Replace(search.Trim().ToLowerInvariant(), @"[^\p{L}\p{N}]+", "");
+            command.Parameters.AddWithValue("search", $"%{normalized}%");
         }
 
         if (!string.IsNullOrWhiteSpace(setId))
@@ -319,6 +334,7 @@ public class CardDatabase(NpgsqlDataSource dataSource)
 
     private static string GetPublicCode(RiftboundCard card)
     {
-        return card.Id.ToUpperInvariant();
+        return !string.IsNullOrWhiteSpace(card.CardCode) ? card.CardCode.ToUpperInvariant()
+            : $"{card.SetId.ToUpperInvariant()}-{card.CollectorNumber:D3}";
     }
 }

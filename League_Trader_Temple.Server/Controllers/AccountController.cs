@@ -186,9 +186,11 @@ namespace League_Trader_Temple.Server.Controllers
             }
 
             const string sql = @"
-                SELECT id, product_id, card_condition, quantity, price
-                FROM account_product_listing
-                WHERE account_id = @accountId;
+                SELECT listing.id, listing.product_id, listing.card_condition, listing.quantity, listing.price,
+                       COALESCE(card.name, 'Unknown card')
+                FROM account_product_listing AS listing
+                LEFT JOIN riftbound_cards AS card ON card.id = listing.product_id
+                WHERE listing.account_id = @accountId;
             ";
             await using var cmd = _dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("accountId", accountId);
@@ -203,7 +205,8 @@ namespace League_Trader_Temple.Server.Controllers
                     productId = reader.GetValue(1).ToString(),
                     condition = reader.GetString(2),
                     quantity = reader.GetInt32(3),
-                    price = reader.GetDecimal(4)
+                    price = reader.GetDecimal(4),
+                    productName = reader.GetString(5)
                 });
             }
 
@@ -216,8 +219,12 @@ namespace League_Trader_Temple.Server.Controllers
             {
                 return BadRequest("AccountID and ProductID are required.");
             }
+            if (listing.Price <= 0 || listing.Quantity <= 0 || !Enum.IsDefined(listing.Condition))
+            {
+                return BadRequest("A valid price, quantity, and condition are required.");
+            }
             const string sql = @"
-                INSERT INTO account_product_listing (account_id, product_id, condition, quantity, price)
+                INSERT INTO account_product_listing (account_id, product_id, card_condition, quantity, price)
                 VALUES (@accountId, @productId, @condition, @quantity, @price);
             ";
             await using var cmd = _dataSource.CreateCommand(sql);
@@ -226,7 +233,14 @@ namespace League_Trader_Temple.Server.Controllers
             cmd.Parameters.AddWithValue("condition", listing.Condition.ToString());
             cmd.Parameters.AddWithValue("quantity", listing.Quantity);
             cmd.Parameters.AddWithValue("price", listing.Price);
-            await cmd.ExecuteNonQueryAsync();
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (PostgresException ex) when (ex.SqlState == "23505")
+            {
+                return Conflict(new { success = false, message = "This card is already listed in that condition." });
+            }
             return Ok(new { success = true });
         }
         [HttpPut("list-product/{id}")]
@@ -236,22 +250,27 @@ namespace League_Trader_Temple.Server.Controllers
             {
                 return BadRequest("AccountID and ProductID are required.");
             }
+            if (listing.Price <= 0 || listing.Quantity <= 0 || !Enum.IsDefined(listing.Condition))
+            {
+                return BadRequest("A valid price, quantity, and condition are required.");
+            }
             const string sql = @"
                 UPDATE account_product_listing
-                SET account_id = @accountId, product_id = @productId, condition = @condition, quantity = @quantity, price = @price
+                SET card_condition = @condition, quantity = @quantity, price = @price
                 WHERE id = @id;
             ";
             await using var cmd = _dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("id", id);
-            cmd.Parameters.AddWithValue("accountId", listing.AccountID);
-            cmd.Parameters.AddWithValue("productId", listing.ProductID);
             cmd.Parameters.AddWithValue("condition", listing.Condition.ToString());
             cmd.Parameters.AddWithValue("quantity", listing.Quantity);
             cmd.Parameters.AddWithValue("price", listing.Price);
-            await cmd.ExecuteNonQueryAsync();
-            if(listing.Quantity <= 0)
+            try
             {
-                await DeleteProductListing(id);
+                if (await cmd.ExecuteNonQueryAsync() == 0) return NotFound();
+            }
+            catch (PostgresException ex) when (ex.SqlState == "23505")
+            {
+                return Conflict(new { success = false, message = "This card is already listed in that condition." });
             }
             return Ok(new { success = true });
         }

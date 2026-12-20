@@ -4,6 +4,8 @@ namespace League_Trader_Temple.Server
     {
         public string Id { get; set; } = "";
 
+        public string CardCode { get; set; } = "";
+
         public string Name { get; set; } = "";
 
         public string SetId { get; set; } = "";
@@ -29,6 +31,8 @@ namespace League_Trader_Temple.Server
         public bool IsBanned { get; set; }
 
         public int VisitCount { get; set; }
+
+        public decimal? LowestListedPrice { get; set; }
     }
 
     public class RiftboundCardPage

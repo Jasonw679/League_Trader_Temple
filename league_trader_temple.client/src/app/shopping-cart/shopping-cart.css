@@ -1,0 +1,7 @@
+.cart-page { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+.cart-item { display: flex; align-items: start; gap: 18px; padding: 16px 0; border-bottom: 1px solid #777; }
+.cart-item img { width: 80px; height: auto; }
+.item-details { flex: 1; }
+.item-details h2, .item-details p { margin: 0 0 8px; }
+.item-details input { width: 64px; margin: 0 12px 0 6px; }
+.cart-total { text-align: right; font-size: 1.25rem; font-weight: 600; }

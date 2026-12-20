@@ -9,10 +9,50 @@
     <p *ngIf="!isLoadingListings() && !listingLoadError() && listedCards().length === 0">
       You do not have any listed cards yet.
     </p>
+    <p *ngIf="listingActionError()" class="error-text" role="alert">{{ listingActionError() }}</p>
     <ul *ngIf="listedCards().length > 0" class="listed-card-list">
       <li *ngFor="let listing of listedCards()">
-        <span>{{ listing.productId }} · {{ listing.condition }}</span>
-        <span>{{ listing.quantity }} available · {{ listing.price | currency }}</span>
+        <ng-container *ngIf="editing() as edit">
+          <form *ngIf="edit.listing.id === listing.id" class="listing-form" #editForm="ngForm" (ngSubmit)="saveEdit(edit)">
+            <h3>{{ listing.productName }}</h3>
+            <div class="listing-fields">
+              <label>
+                Price (USD)
+                <input type="number" name="price" min="0.01" max="99999999.99" step="0.01" required [(ngModel)]="edit.price" />
+              </label>
+              <label>
+                Condition
+                <select name="condition" required [(ngModel)]="edit.condition">
+                  <option *ngFor="let condition of conditions" [ngValue]="condition.value">{{ condition.label }}</option>
+                </select>
+              </label>
+              <label>
+                Quantity
+                <input type="number" name="quantity" min="1" step="1" required [(ngModel)]="edit.quantity" />
+              </label>
+            </div>
+            <p *ngIf="edit.error" class="error-text" role="alert">{{ edit.error }}</p>
+            <div class="listing-actions">
+              <button type="submit" [disabled]="editForm.invalid || edit.saving">{{ edit.saving ? 'Saving...' : 'Save changes' }}</button>
+              <button type="button" [disabled]="edit.saving" (click)="editing.set(null)">Cancel</button>
+            </div>
+          </form>
+        </ng-container>
+        <ng-container *ngIf="editing()?.listing?.id !== listing.id">
+          <div class="listing-summary">
+            <span>{{ listing.productName }} · {{ conditionLabel(listing.condition) }}</span>
+            <span>{{ listing.quantity }} available · {{ listing.price | currency }}</span>
+          </div>
+          <div *ngIf="removeConfirmation() !== listing.id" class="listing-actions">
+            <button type="button" [disabled]="!!editing()?.saving || removing()" (click)="editListing(listing)">Edit</button>
+            <button type="button" [disabled]="!!editing()?.saving || removing()" (click)="confirmRemoval(listing.id)">Remove</button>
+          </div>
+          <div *ngIf="removeConfirmation() === listing.id" class="listing-actions">
+            <span>Remove this listing?</span>
+            <button type="button" [disabled]="removing()" (click)="removeListing(listing.id)">Confirm</button>
+            <button type="button" [disabled]="removing()" (click)="removeConfirmation.set(null)">Cancel</button>
+          </div>
+        </ng-container>
       </li>
     </ul>
   </section>
@@ -54,9 +94,32 @@
     <h2>Cards to sell</h2>
     <p *ngIf="selectedCards().length === 0">Search for a card and select Add to include it here.</p>
     <ul *ngIf="selectedCards().length > 0">
-      <li *ngFor="let card of selectedCards()">
-        <span>{{ card.name }} ({{ card.setId }})</span>
-        <button type="button" (click)="removeCard(card)">Remove</button>
+      <li *ngFor="let draft of selectedCards()">
+        <form class="listing-form" #listingForm="ngForm" (ngSubmit)="saveListing(draft)">
+          <h3>{{ draft.card.name }} ({{ draft.card.setId }})</h3>
+          <div class="listing-fields">
+            <label>
+              Price (USD)
+              <input type="number" name="price" min="0.01" max="99999999.99" step="0.01"
+                     required [(ngModel)]="draft.price" />
+            </label>
+            <label>
+              Condition
+              <select name="condition" [(ngModel)]="draft.condition" required>
+                <option *ngFor="let condition of conditions" [ngValue]="condition.value">{{ condition.label }}</option>
+              </select>
+            </label>
+            <label>
+              Quantity
+              <input type="number" name="quantity" min="1" step="1" required [(ngModel)]="draft.quantity" />
+            </label>
+          </div>
+          <p *ngIf="draft.error" class="error-text" role="alert">{{ draft.error }}</p>
+          <div class="listing-actions">
+            <button type="submit" [disabled]="listingForm.invalid || draft.saving">{{ draft.saving ? 'Saving...' : 'List card' }}</button>
+            <button type="button" [disabled]="draft.saving" (click)="removeCard(draft)">Remove</button>
+          </div>
+        </form>
       </li>
     </ul>
   </section>

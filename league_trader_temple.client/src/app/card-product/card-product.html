@@ -12,7 +12,7 @@
     </div>
 
     <div class="card-info-panel">
-      <p class="card-code">{{ p.id | uppercase }}</p>
+      <p class="card-code">{{ (p.cardCode || p.id) | uppercase }}</p>
       <h1>{{ p.name }}</h1>
 
       <dl class="card-details">
@@ -52,6 +52,7 @@
 
   <section *ngIf="product()" class="listings-section" aria-label="Listings for this card">
     <h2>Listings</h2>
+    <p *ngIf="cartMessage()" role="status">{{ cartMessage() }} <a routerLink="/shoppingcart">View cart</a></p>
     <p *ngIf="listingsLoading()" class="status-text">Loading listings...</p>
     <p *ngIf="listingsError()" class="error-text">{{ listingsError() }}</p>
     <p *ngIf="!listingsLoading() && !listingsError() && listings().length === 0">
@@ -61,6 +62,7 @@
       <li *ngFor="let listing of listings()">
         <span>{{ listing.seller }} · {{ listing.condition | titlecase }}</span>
         <span>{{ listing.quantity }} available · {{ listing.price | currency }}</span>
+        <button type="button" (click)="addToCart(listing)">Add to cart</button>
       </li>
     </ul>
   </section>

@@ -1,8 +1,17 @@
+<main class="catalog-page">
+<h1>Riftbound cards</h1>
 <p *ngIf="isLoadingCards()" class="status-text">Loading cards...</p>
 <p *ngIf="cardLoadError()" class="error-text">{{ cardLoadError() }}</p>
+<p *ngIf="!isLoadingCards() && !cardLoadError()">{{ total() }} cards</p>
 
 <section class="card-grid" aria-label="Riftbound cards">
   <span *ngFor="let card of cards()">
     <app-card [card]="card"></app-card>
   </span>
 </section>
+<nav *ngIf="pages() > 1 && !isLoadingCards()" class="pagination" aria-label="Card pages">
+  <a *ngIf="page() > 1" routerLink="/search" [queryParams]="{ search: search(), page: page() - 1 }">Previous</a>
+  <span>Page {{ page() }} of {{ pages() }}</span>
+  <a *ngIf="page() < pages()" routerLink="/search" [queryParams]="{ search: search(), page: page() + 1 }">Next</a>
+</nav>
+</main>

@@ -10,3 +10,5 @@
 .card-grid > * {
   flex: 0 0 300px; /* fixed width */
 }
+.catalog-page { max-width: 1180px; margin: 32px auto; padding: 0 16px; }
+.pagination { display: flex; justify-content: center; gap: 18px; align-items: center; margin: 24px 0; }
